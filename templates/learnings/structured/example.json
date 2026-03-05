@@ -1,0 +1,38 @@
+[
+  {
+    "pattern": "Module-scope env vars break tests - read process.env inside the handler, not at module load time",
+    "context": "API route handlers in Next.js/Node.js where environment variables are read at the top of the file. When tests run, the module loads before test setup can mock env vars.",
+    "outcome": "Moving env reads from module scope into handler functions fixed 12 flaky tests across 3 test suites. No production behavior change.",
+    "confidence": 0.9,
+    "tags": ["testing", "architecture", "node"],
+    "source": "senior-qa-engineer",
+    "project": "example-app",
+    "uses": 4,
+    "lastUsed": "2026-02-15",
+    "deprecated": false
+  },
+  {
+    "pattern": "Financial data models must use Restrict on delete, never Cascade - legal retention requirements apply",
+    "context": "Database schema design for any model involving monetary amounts, invoices, payments, or transactions. Cascade delete would silently destroy financial records that may be legally required.",
+    "outcome": "Caught during security audit before production. Changed 3 Cascade relations to Restrict on Invoice, Payment, and CreditNote models. Prevented potential compliance violation.",
+    "confidence": 0.8,
+    "tags": ["security", "data", "architecture"],
+    "source": "senior-security-auditor",
+    "project": "example-app",
+    "uses": 2,
+    "lastUsed": "2026-01-20",
+    "deprecated": false
+  },
+  {
+    "pattern": "Always grep for existing helpers before creating new utility functions - DRY violations compound across sprints",
+    "context": "Multi-sprint development where different agents or developers work on isolated features. Each sprint may create formatting helpers, validation functions, or API wrappers that already exist elsewhere in the codebase.",
+    "outcome": "Found 3 duplicate date formatting functions and 2 duplicate currency formatters during a refactoring review. Consolidated into shared utils, removed 47 lines of duplicate code.",
+    "confidence": 0.7,
+    "tags": ["architecture", "execution"],
+    "source": "senior-refactor-dev",
+    "project": "example-app",
+    "uses": 1,
+    "lastUsed": "2026-01-10",
+    "deprecated": false
+  }
+]
