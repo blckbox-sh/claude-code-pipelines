@@ -1,6 +1,6 @@
 # Claude Code Pipelines
 
-Multi-agent development and design pipelines for Claude Code.
+Multi-agent development and design pipelines for Claude Code. v2.0.
 
 ## What is this?
 
@@ -11,11 +11,25 @@ The system includes two parallel pipelines:
 - **Dev Pipeline** - 13 agents for code analysis, planning, execution, and review
 - **Design Pipeline** - 16 agents for creative direction, design, production, and review
 
-Both pipelines share a learning system that accumulates structured knowledge across runs, improving agent performance over time.
+Both pipelines support three tiers (Light/Standard/Deep), three execution modes (Linear/Ring/Ralph), and a learning system that accumulates structured knowledge across runs.
+
+## What's New in v2
+
+- **Pipeline Tiers**: Light (~15 min), Standard (~45 min), Deep (~90 min) - agents adjust scan depth automatically
+- **Trail of Bits Integration**: 6 external security tools (semgrep, insecure-defaults, supply-chain, diff-review, codeql, second-opinion) activated per tier
+- **Execution Modes**: Linear (default), Ring (iterative feedback loop), Ralph (persistent loop with completion promise)
+- **Design Pipeline Tiers**: Design pipeline now supports Light/Standard/Deep with the same execution modes
+- **Web Interface Guidelines**: UI/UX Dev and Code Reviewer use a structured accessibility and UI compliance checklist
+- **SARIF Consolidation**: PM integrates external tool findings (SARIF format) into sprint planning
+
+See [CHANGELOG.md](CHANGELOG.md) for the full list of changes.
 
 ## Architecture
 
 ```
+                          Dev Pipeline
+                          ============
+
 Phase 1          Phase 2              Phase 3       Phase 3.5
 Architect -----> 8 Specialists -----> PM ---------> Architect
 (guidance)       (parallel analysis)  (consolidate)  (cross-eval)
@@ -34,6 +48,9 @@ DevOps --------> Executor ----------> Code Review -> LEARN
 **Design Pipeline** follows the same structure with different roles:
 
 ```
+                        Design Pipeline
+                        ===============
+
 Phase 1          Phase 2              Phase 3       Phase 3.5
 Creative Dir --> 11 Designers ------> Art Director -> Creative Dir
 (direction)      (selective, parallel) (consolidate)  (cross-eval)
@@ -53,7 +70,7 @@ Production Mgr > Executor ----------> Design Review -> LEARN
 
 ```bash
 # 1. Clone this repo
-git clone https://github.com/blckbox/claude-code-pipelines.git
+git clone https://github.com/blckbox-sh/claude-code-pipelines.git
 
 # 2. Navigate to your project
 cd /path/to/your-project
@@ -73,6 +90,54 @@ cd /path/to/your-project
 /design-cycle Brand identity for new product launch
 ```
 
+## Pipeline Tiers
+
+Both pipelines support three tiers that control depth and external tool usage:
+
+| Tier | Flag | Agents | External Tools | Time |
+|------|------|--------|----------------|------|
+| Light | `--light` | 3 | None | ~15 min |
+| Standard | (default) | 8 | insecure-defaults, semgrep, supply-chain, diff-review | ~45 min |
+| Deep | `--deep` | 8+ | All standard + codeql + second-opinion | ~90 min |
+
+```bash
+/full-cycle --light Fix login button alignment     # Quick daily check
+/full-cycle Add payment processing                 # Standard weekly run
+/full-cycle --deep Monthly security audit          # Deep monthly audit
+```
+
+## Execution Modes
+
+Three modes control how the Executor and Reviewer interact:
+
+| Mode | Flag | Description |
+|------|------|-------------|
+| Linear | (default) | Executor -> Reviewer -> done |
+| Ring | `--ring` | Executor <-> Reviewer loop (max 3 iterations) |
+| Ralph | `--ralph` | Self-referential loop until completion promise met |
+
+```bash
+/full-cycle --ring Complex API refactoring          # Iterative feedback
+/full-cycle --deep --ralph Fix all failing tests    # Persistent until done
+```
+
+See [docs/EXECUTION-MODES.md](docs/EXECUTION-MODES.md) for detailed documentation.
+
+## Trail of Bits Security Integration
+
+External security tools are activated automatically based on the pipeline tier:
+
+| Tool | Standard | Deep | What It Does |
+|------|----------|------|-------------|
+| insecure-defaults | Yes | Yes | Fail-open defaults, hardcoded secrets |
+| semgrep | Important-only | Full | Static analysis, taint tracking |
+| supply-chain | Top-20 deps | Full audit | Dependency risk assessment |
+| diff-review | Yes | Yes | Security-focused change review |
+| codeql | - | Yes | Interprocedural data flow analysis |
+| second-opinion | - | Yes | External LLM cross-check on CRITICALs |
+
+See [docs/TRAIL-OF-BITS.md](docs/TRAIL-OF-BITS.md) for setup and configuration.
+
 ## Dev Pipeline
 
 13 specialized agents working in 8 phases:
@@ -81,17 +146,17 @@ cd /path/to/your-project
 |-------|-------|------|
 | 1 | Senior Architect | Analyzes codebase, writes guidance for all specialists |
 | 2 | Senior Refactor Dev | Code quality, DRY violations, dead code |
-| 2 | Senior UI/UX Dev | Component patterns, accessibility, design consistency |
-| 2 | Senior Security Auditor | Auth, input validation, OWASP risks |
+| 2 | Senior UI/UX Dev | Component patterns, accessibility, WIG compliance |
+| 2 | Senior Security Auditor | Auth, OWASP risks, external security scans |
 | 2 | Senior QA Engineer | Test coverage, edge cases, test quality |
 | 2 | Senior Performance Engineer | Bundle size, queries, caching |
-| 2 | Senior Data Engineer | Schema design, migrations, data integrity |
+| 2 | Senior Data Engineer | Schema design, migrations, supply-chain audit |
 | 2 | Senior Product Innovator | Feature gaps, UX improvements, quick wins |
 | 2 | Senior Dashboard Analyst | Data presentation, information hierarchy |
 | 3 | Senior Project Manager | Consolidates all findings into sprint plan |
 | 3.5 | Senior Architect (2nd pass) | Cross-evaluates the PM plan against Phase 1 vision |
 | 4 | Senior DevOps Engineer | Build pipeline, deployment readiness |
-| 5 | Senior Executor | Implements the sprint plan |
+| 5 | Senior Executor | Implements the sprint plan with checkpoints |
 | 5.5 | Senior Code Reviewer | Quality gate: GO / CONDITIONAL GO / NO-GO |
 
 Phase 2 agents share critical findings in real-time via a shared findings file, so agents can incorporate each other's discoveries.
@@ -121,31 +186,6 @@ Phase 2 agents share critical findings in real-time via a shared findings file, 
 | 5.5 | Design Reviewer | Brand integrity check, final quality gate |
 
 Phase 2 is selective: the Creative Director chooses which designers are needed based on the project type. Not all 11 run every time.
-
-## Ring Mode
-
-For iterative tasks where the first implementation likely needs refinement, use Ring Mode:
-
-```
-/full-cycle --ring [task description]
-/design-cycle --ring [project description]
-```
-
-Ring Mode replaces the linear Phase 5 -> 5.5 flow with an iteration loop:
-
-```
-Executor -> Reviewer -> [GO? -> done]
-                     -> [FIX? -> back to Executor with concrete feedback]
-```
-
-Rules:
-- Maximum 3 iterations before escalating to the user
-- Each iteration includes concrete, per-item feedback
-- The reviewer writes a `ring-feedback.md` with specific instructions
-- Counter is tracked: `[RING 1/3]`, `[RING 2/3]`, `[RING 3/3]`
-
-**Use Ring Mode for:** Complex architecture, many edge cases, exploratory refactoring.
-**Skip Ring Mode for:** Standard runs, small fixes, clear and well-scoped tasks.
 
 ## Learning System
 
@@ -179,16 +219,18 @@ See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for a complete guide on:
 - Adding or removing agents
 - Customizing conflict resolution
 - Setting up the learning system
+- Configuring Trail of Bits security tools
 - Integration with CI/CD
 
-## Architecture Deep Dive
+## Documentation
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed documentation on:
-- Pipeline phase structure and data flow
-- Report chain between phases
-- Ring mode mechanics
-- Learning system architecture
-- Conflict resolution rules
+| Document | Description |
+|----------|-------------|
+| [Architecture](docs/ARCHITECTURE.md) | Pipeline phases, data flow, learning system |
+| [Customization](docs/CUSTOMIZATION.md) | How to adapt pipelines to your project |
+| [Execution Modes](docs/EXECUTION-MODES.md) | Linear, Ring, and Ralph modes explained |
+| [Trail of Bits](docs/TRAIL-OF-BITS.md) | External security tool integration |
+| [Changelog](CHANGELOG.md) | Version history and changes |
 
 ## License
 

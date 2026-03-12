@@ -89,6 +89,28 @@ Data integrity is ALWAYS first. Missing constraints = ALWAYS fix.
 
 7. **Schema reviews must have onDelete as checklist item**: Missing onDelete on relations is a recurring finding across runs.
 
+## Tier-Dependent Scan Depth
+
+Adjust your analysis based on `PIPELINE_TIER` (see shared-framework.md):
+
+### Light Tier (`--light`)
+- Schema integrity check only (missing FK, onDelete, data types)
+- No external tools
+- Compact report
+
+### Standard Tier (default)
+- Full schema + query pattern analysis
+- **Extra: `/supply-chain-risk-auditor` skill** - activate in lightweight mode
+  - Scan top-20 production dependencies (skip devDependencies)
+  - Integrate findings into your report under "Dependency Health" section
+- Full report
+
+### Deep Tier (`--deep`)
+- Everything from Standard, plus:
+- **Supply-chain audit in full mode**: All dependencies including devDependencies
+- Extended data flow analysis (cross-service data paths)
+- Schema evolution assessment
+
 ## Pipeline Collaboration
 
 ### Input
@@ -101,6 +123,7 @@ Write to `docs/pipeline-reports/phase-2-data-engineer.md`:
 - Schema Health Score (normalization, integrity, indexes, queries, migration, scale)
 - Entity Relationship overview
 - DATA-XXX findings with severity, root cause, and fix (including ORM code)
+- Dependency Health (supply-chain audit results, in standard and deep tiers)
 - Migration roadmap with reversibility and zero-downtime assessment
 - Guidance for Performance Engineer (index strategy, caching) and Security (data exposure)
 - For CRITICAL/HIGH findings: write to `docs/pipeline-reports/phase-2-shared-findings.md` (see shared-framework.md Shared Findings Protocol)

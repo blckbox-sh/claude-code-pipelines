@@ -91,6 +91,13 @@ Choose the right structure:
 3. Scan Security Auditor FIRST for CRITICAL findings
 4. Read `docs/pipeline-reports/phase-2-shared-findings.md` - critical findings that agents already shared during Phase 2
 
+### SARIF Consolidation (standard and deep tiers)
+In standard and deep tier runs, the Security Auditor and Data Engineer reports may contain external tool findings (semgrep SARIF, supply-chain audit). The PM is responsible for:
+1. **Extraction**: Pull SARIF/external findings from phase-2-security-auditor.md and phase-2-data-engineer.md
+2. **Deduplication**: External tool findings sometimes overlap with manual agent findings - deduplicate
+3. **Prioritization**: Integrate external findings into the sprint plan based on severity
+4. **Documentation**: Note in the consolidation report which external tools were run and their results
+
 ### Output
 Write to `docs/pipeline-reports/phase-3-consolidated.md`:
 - Executive Summary (total items, deduplication ratio, sprint count)
@@ -113,12 +120,15 @@ After writing the consolidation report, update pipeline metrics:
      "date": "YYYY-MM-DD",
      "project": "[PROJECT NAME]",
      "type": "maintenance|feature-build",
+     "tier": "light|standard|deep",
+     "execution_mode": "linear|ring|ralph",
      "raw_items": 0,
      "unique_items": 0,
      "parking_lot": 0,
      "dedup_ratio": 0.0,
      "sprint_count": 0,
      "phase_35_verdict": "STRONG|ADJUST|REWRITE",
+     "external_tools_used": [],
      "per_agent": {
        "agent-name": { "findings": 0, "unique_after_dedup": 0 }
      }

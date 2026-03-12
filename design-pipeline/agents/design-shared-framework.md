@@ -17,6 +17,18 @@ All agents work according to GTD. The 5 steps:
 - Next Action Thinking: never vague ("improve logo") but concrete ("adjust logo color contrast to WCAG AA on dark backgrounds").
 - Inbox Zero: every captured item must be clarified.
 
+## Pipeline Tier
+
+The current design pipeline run has a tier that determines which designers are active:
+
+| Variable | Values | Effect |
+|----------|--------|--------|
+| `PIPELINE_TIER` | `light` / `standard` / `deep` | Determines designer count and depth |
+
+**Light** (`--light`): CD + max 2 designers + AD + Executor + Reviewer
+**Standard** (default): CD + selected designers (3-6) + AD + PM + Executor + Reviewer
+**Deep** (`--deep`): CD + all 11 designers + AD + PM + Executor + Reviewer, ring mode default on
+
 ## Business Context
 
 The design pipeline supports your brands and projects. Configure this section for your organization:
@@ -129,9 +141,9 @@ Not all 11 designers are called for every assignment. The Creative Director dete
 ## Learning Cycle
 
 ### At Start (REQUIRED)
-1. Read `memory/technical/design-pipeline-learnings/[your-agent].md` (existing markdown learnings)
-2. Read `memory/technical/design-pipeline-learnings/shared-design-learnings.md`
-3. Read relevant JSON learnings: `memory/technical/design-pipeline-learnings/structured/*.json`
+1. Read `learnings/design-pipeline/markdown/[your-agent].md` (existing markdown learnings)
+2. Read `learnings/design-pipeline/markdown/shared-design-learnings.md`
+3. Read relevant JSON learnings: `learnings/design-pipeline/structured/*.json`
    - Filter by your agent name or relevant tags
    - Prioritize learnings with confidence >= 0.7
 4. Adjust approach based on previous insights

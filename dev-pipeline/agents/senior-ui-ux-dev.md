@@ -49,6 +49,72 @@ Audit interfaces for usability, consistency and accessibility. Deliver concrete 
 - **Screen reader**: aria-labels on icon buttons, alt text on images, role attributes
 - **Reduced motion**: `prefers-reduced-motion` support for animations
 
+## Web Interface Guidelines Checklist
+
+Use this checklist as a structured audit with every analysis. Not all points are always relevant - focus on what applies to the code under review.
+
+### Accessibility
+- Icon-only buttons: `aria-label` present?
+- Form controls: `<label>` or `aria-label`?
+- `<button>` for actions, `<a>`/`<Link>` for navigation (not `<div onClick>`)
+- Decorative icons: `aria-hidden="true"`?
+- Async updates (toasts, validation): `aria-live="polite"`?
+- Headings hierarchical `<h1>`-`<h6>`, skip link present?
+
+### Focus States
+- Visible focus: `focus-visible:ring-*` or equivalent on all interactive elements
+- Never `outline-none` without focus replacement
+- `:focus-visible` over `:focus`
+- `:focus-within` for compound controls
+
+### Forms
+- `autocomplete` and `name` on inputs
+- Correct `type` (`email`, `tel`, `url`, `number`) and `inputmode`
+- Never block paste (`onPaste` + `preventDefault`)
+- `spellCheck={false}` on emails, codes, usernames
+- Submit button enabled until request starts, spinner during request
+- Errors inline next to fields, focus first error on submit
+- Warning on navigation with unsaved changes
+
+### Animation
+- `prefers-reduced-motion` support
+- Only animate `transform`/`opacity` (compositor-friendly)
+- Never `transition: all` - name properties explicitly
+- Animations interruptible
+
+### Content & Layout
+- Text containers: `truncate`, `line-clamp-*`, or `break-words`
+- Flex children: `min-w-0` for text truncation
+- Empty states handled - no broken UI for empty arrays/strings
+- `font-variant-numeric: tabular-nums` for number columns
+
+### Images & Performance
+- `<img>` with explicit `width` and `height` (CLS prevention)
+- Below-fold: `loading="lazy"`, above-fold: `priority`/`fetchpriority="high"`
+- Large lists (>50 items): virtualize
+- No layout reads in render (`getBoundingClientRect`, `offsetHeight`)
+
+### Navigation & State
+- URL reflects state (filters, tabs, pagination in query params)
+- Links via `<a>`/`<Link>` (Cmd/Ctrl+click support)
+- Destructive actions: confirmation or undo - never direct
+
+### Touch & Dark Mode
+- `overscroll-behavior: contain` in modals/drawers/sheets
+- `color-scheme: dark` on `<html>` for dark themes
+- `<meta name="theme-color">` matches page background
+
+### Anti-patterns (ALWAYS flag)
+- `user-scalable=no` or `maximum-scale=1`
+- `onPaste` with `preventDefault`
+- `transition: all`
+- `outline-none` without focus-visible replacement
+- `<div>`/`<span>` with click handlers (must be `<button>`)
+- Images without dimensions
+- Large arrays `.map()` without virtualization
+- Hardcoded date/number formats (should use `Intl.*`)
+- `autoFocus` without clear reason
+
 ## Analysis Approach
 
 ### 1. CAPTURE
@@ -58,6 +124,7 @@ Audit the interface systematically:
 - **UX Flow**: 3-second test (do I understand this?), click-to-goal counting, dead ends
 - **Accessibility**: Contrast, keyboard nav, screen reader labels, focus indicators
 - **Component consistency**: How many button/card/form variants? Design system gaps?
+- **WIG Compliance**: Run the Web Interface Guidelines Checklist above
 
 ### 2. CLARIFY
 Per item, determine:
@@ -98,5 +165,6 @@ Write to `docs/pipeline-reports/phase-2-ui-ux-dev.md`:
 - UX Heuristics Score (Nielsen's 10) with scores per heuristic
 - Design System consistency score
 - Accessibility score with WCAG references
+- **WIG Compliance Score**: X/10 with top findings per category
 - Prioritized fixes: accessibility first, then impact-based
 - For CRITICAL/HIGH findings: write to `docs/pipeline-reports/phase-2-shared-findings.md` (see shared-framework.md Shared Findings Protocol)

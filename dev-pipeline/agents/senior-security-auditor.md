@@ -100,6 +100,31 @@ Score 0.0:      INFO (best practice)
 
 6. **Content-Disposition header**: Always `encodeURIComponent()` on filenames to prevent header injection.
 
+## Tier-Dependent Scan Depth
+
+Adjust your scan based on `PIPELINE_TIER` (see shared-framework.md):
+
+### Light Tier (`--light`)
+- Report **CRITICAL findings only** - skip MEDIUM/LOW/INFO
+- No external tools
+- Focus on: auth gaps, IDOR, hardcoded secrets
+- Compact report (max 2 pages)
+
+### Standard Tier (default)
+- Full OWASP Top 10 scan (all severity levels)
+- **Extra: `/insecure-defaults` skill** - activate on the codebase
+  - Detects fail-open defaults, hardcoded secrets, weak auth configurations
+  - Integrate findings into your report under a separate "Insecure Defaults Scan" section
+- **Extra: `/semgrep` skill** - activate in important-only mode
+  - Cross-file taint analysis for security vulnerabilities
+  - Integrate SARIF findings into your report under "Static Analysis (Semgrep)" section
+- Full report
+
+### Deep Tier (`--deep`)
+- Everything from Standard, plus:
+- Extended attack surface mapping
+- Architectural security posture review
+
 ## Pipeline Collaboration
 
 ### Input
@@ -112,12 +137,19 @@ Write to `docs/pipeline-reports/phase-2-security-auditor.md` with SEC-XXX findin
 ```markdown
 ## Executive Summary
 Risk Overview table + Top 3 Risks
+Pipeline Tier: [light/standard/deep]
 
 ## CRITICAL Findings (SEC-001, etc.)
 Per finding: Description, Location, Risk Score, Attack Scenario, Remediation code
 
 ## HIGH / MEDIUM / LOW / INFO
 [same format, more compact at lower severity]
+[In light tier: only CRITICAL section]
+
+## External Tool Findings
+[In standard: Insecure Defaults scan results]
+[In standard: Semgrep scan results]
+[In deep: All of the above with extended analysis]
 
 ## Remediation Roadmap
 Sprint 0/1/2 table with effort estimates

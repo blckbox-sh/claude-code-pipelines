@@ -2,92 +2,142 @@
 
 Run a complete plan -> build -> test -> review cycle using the full development agent pipeline.
 
-## What This Does
+## Pipeline Tiers
 
-This is your end-to-end development workflow, orchestrated by 13 specialized agents across 8 phases.
+Three levels depending on goal and available time:
 
-### Phase 0: Planning
-1. Create task in projects/inbox/ with TASK_TEMPLATE.md
-2. Define acceptance criteria
-3. Estimate scope
-4. Get your approval before proceeding
+| Tier | Flag | Goal | Agents | Time |
+|------|------|------|--------|------|
+| Light | `--light` | Daily quick check | 3 | ~15 min |
+| Standard | (default) | Weekly full run | 8 | ~45 min |
+| Deep | `--deep` | Monthly deep audit | 8 + external | ~90 min |
 
-### Phase 1: Architecture (Senior Architect)
-1. Analyze the codebase and task requirements
-2. Identify architectural implications
-3. Write guidance for each Phase 2 specialist
-4. Define the technical direction
+### `/full-cycle --light` (Daily)
 
-### Phase 2: Specialist Analysis (8 agents, parallel)
-The following specialists analyze the codebase in parallel:
-- **Refactor Dev** - Code quality, DRY violations, dead code
-- **UI/UX Dev** - Component patterns, accessibility, design consistency
-- **Security Auditor** - Auth, input validation, OWASP risks
-- **QA Engineer** - Test coverage, edge cases, test quality
-- **Performance Engineer** - Bundle size, queries, caching
-- **Data Engineer** - Schema design, migrations, data integrity
-- **Product Innovator** - Feature gaps, UX improvements, quick wins
-- **Dashboard Analyst** - Data presentation, information hierarchy, KPIs
+Fast pipeline for daily checks or small features.
 
-Each reads the Phase 1 report and writes their own findings report.
+**Phase 1: Architect** (abbreviated)
+- Direction and scope only, no deep analysis
+- Short guidance for the 3 selected agents
 
-### Phase 3: Consolidation (Project Manager)
-1. Read ALL Phase 2 reports
-2. Deduplicate overlapping findings
-3. Prioritize into sprint plan (Sprint 1: foundation, Sprint 2: features)
-4. Record pipeline metrics
+**Phase 2: Specialists** (3 agents, parallel)
+- senior-security-auditor (CRITICAL findings only, no MEDIUM/LOW)
+- senior-qa-engineer
+- senior-refactor-dev
 
-### Phase 3.5: Plan Evaluation (Architect cross-evaluation)
-1. Architect re-reads the PM's consolidated plan
-2. Checks against Phase 1 vision
-3. Identifies gaps, risks, or misaligned priorities
-4. Verdict: STRONG / ADJUST / REWRITE
-5. User receives plan + evaluation for approval
+**Phase 3: PM Consolidation** (compact)
+- Abbreviated report, no extensive deduplication
+- Straight to sprint items
 
-### USER APPROVAL GATE
-The pipeline pauses here. You review the sprint plan and evaluation, then approve or request changes.
+**Phase 3.5: SKIP** - No architect cross-evaluation
 
-### Phase 4: DevOps Check (DevOps Engineer)
-1. Validate build pipeline
-2. Check deployment readiness
-3. Identify blocking infrastructure issues
-4. Write deploy instructions
+**USER APPROVAL**
 
-### Phase 5: Execution (Senior Executor)
-1. Execute sprint plan item by item
-2. Write checkpoints per completed item
-3. Run tests after each change
-4. Self-fix bugs found during execution
-5. Escalate after 3+ surprises
+**Phase 4: SKIP** - No DevOps
 
-### Phase 5.5: Code Review (Senior Code Reviewer)
-1. Review all changes against acceptance criteria
-2. Check code quality, test coverage, security
-3. Verdict: GO / CONDITIONAL GO / NO-GO
+**Phase 5: Executor**
 
-### Phase 6: Learn
-1. Each agent updates their learnings file
-2. New patterns are stored as structured JSON
-3. Existing learnings get confidence adjustments
-4. Shared learnings are updated
+**Phase 5.5: Code Reviewer**
 
-## How to Use
+**Phase 6: LEARN** (compact)
+- New learnings only, no consolidation
 
-Type: /full-cycle [project description]
+**No external tools** (no semgrep, codeql, supply-chain scans)
 
-Example: /full-cycle Add user authentication with role-based access control
+---
 
-## Ring Mode (optional)
+### `/full-cycle` (Standard, weekly)
 
-Use `--ring` for iterative tasks where the first implementation likely needs feedback:
+Full pipeline, all agents.
 
-```
-/full-cycle --ring [project description]
-```
+**Phase 1: Architect**
+- Full architecture analysis and guidance
 
-### What Ring Mode Does
+**Phase 2: Specialists** (8 agents, parallel)
+- senior-security-auditor (**+ insecure-defaults** + **semgrep** important-only mode)
+- senior-qa-engineer
+- senior-refactor-dev
+- senior-ui-ux-dev
+- senior-performance-engineer
+- senior-data-engineer (**+ supply-chain-risk-auditor** lightweight: top-20 deps, skip devDeps)
+- senior-product-innovator
+- senior-dashboard-analyst
 
-Instead of the linear flow (Phase 5 -> 5.5 -> done), it starts an iteration loop:
+**Phase 3: PM Consolidation**
+- Full deduplication and sprint planning
+
+**Phase 3.5: Architect Cross-Evaluation**
+
+**USER APPROVAL**
+
+**Phase 4: DevOps**
+
+**Phase 5: Executor**
+
+**Phase 5.5: Code Reviewer** (**+ diff-review** as extra validation)
+
+**Phase 6: LEARN**
+- Full learning cycle with JSON updates
+
+---
+
+### `/full-cycle --deep` (Monthly)
+
+Deep audit with external security tools.
+
+**Phase 1: Architect**
+- Full analysis + extra focus on architectural debt and security posture
+
+**Phase 2: Specialists** (8 agents + external, parallel)
+- senior-security-auditor (**+ insecure-defaults** + **semgrep** full mode)
+- senior-qa-engineer
+- senior-refactor-dev
+- senior-ui-ux-dev
+- senior-performance-engineer
+- senior-data-engineer (**+ supply-chain-risk-auditor** full dependency audit incl. devDeps)
+- senior-product-innovator
+- senior-dashboard-analyst
+
+**Phase 3: PM Consolidation**
+- Extended report with external tool findings integrated
+
+**Phase 3.5: Architect Cross-Evaluation**
+
+**USER APPROVAL**
+
+**Phase 4: DevOps**
+
+**Phase 5: Executor**
+
+**Phase 5.5: Code Reviewer** (**+ diff-review** + **codeql** scan if available)
+
+**Phase 6: LEARN**
+- Extended learnings consolidation
+- `./scripts/learnings-consolidate.sh` automatically runs
+
+**Ring mode default ON** (max 3 iterations)
+
+---
+
+## Execution Modes
+
+Three modes for Phase 5 + 5.5:
+
+| Mode | Flag | Use Case |
+|------|------|----------|
+| Linear | (default) | Standard sequential flow |
+| Ring | `--ring` | Executor <-> Reviewer loop (max 3) |
+| Ralph | `--ralph` | Self-referential loop until completion promise |
+
+Modes are combinable with tiers: `/full-cycle --light --ring` or `/full-cycle --deep --ralph`
+
+### Linear Mode (default)
+
+Standard flow: Phase 5 (Executor) -> Phase 5.5 (Code Reviewer) -> done.
+
+### Ring Mode (`--ring`)
+
+Iterative loop between Executor and Code Reviewer:
 
 ```
 Executor (build) -> Code Reviewer (check) -> [GO? -> done]
@@ -100,19 +150,34 @@ Executor (build) -> Code Reviewer (check) -> [GO? -> done]
 - The reviewer writes a `ring-feedback.md` with per-item instructions on FIX
 - Iteration counter is tracked: `[RING 1/3]`, `[RING 2/3]`, `[RING 3/3]`
 
-### When to Use Ring Mode
+**When to use:**
 - Complex architecture choices where the first attempt needs feedback
 - Features with many edge cases that are discovered iteratively
 - Refactoring tasks where impact only becomes clear after implementation
 
-### When NOT to Use
-- Standard pipeline runs (linear works fine)
-- Small fixes or mechanical changes
-- Tasks where scope is clear and well-defined
+### Ralph Mode (`--ralph`)
+
+Self-referential loop that keeps iterating until a completion promise is met. Replaces Phase 5 + 5.5 with a Ralph Loop.
+
+```
+/ralph-loop [executor task] --completion-promise 'ALL TESTS PASSING AND CODE REVIEWED' --max-iterations 10
+```
+
+**When to use:**
+- Stubborn bugs where multiple iterations are needed
+- Complex refactors where scope becomes clear during execution
+- Tasks where "keep hammering until it works" is the right approach
+
+**Rules:**
+- Max 10 iterations (configurable)
+- Completion promise must be measurable (tests passing, no errors, etc.)
+- If max iterations reached without completion: escalate to user with report
+
+---
 
 ## Approval Gates
 - After planning: "Ready to implement?"
-- After Phase 3.5: "Approve this sprint plan?"
+- After implementation: "Ready for review?"
 - After review: "Ready to ship?"
 
 ## What This Command Ensures
@@ -121,12 +186,28 @@ Executor (build) -> Code Reviewer (check) -> [GO? -> done]
 - Lessons are captured
 - Clean task lifecycle
 
+## Trail of Bits Integration
+
+The following external security tools are available per tier:
+
+| Tool | Light | Standard | Deep | When |
+|------|-------|----------|------|------|
+| `/insecure-defaults` | - | Phase 2 (security) | Phase 2 (security) | Fail-open defaults detection |
+| `/diff-review` | - | Phase 5.5 (reviewer) | Phase 5.5 (reviewer) | Security-focused diff review |
+| `/semgrep` | - | Phase 2 (security, important-only) | Phase 2 (security, full) | Static analysis, taint tracking |
+| `/supply-chain-risk-auditor` | - | Phase 2 (data-eng, top-20 deps) | Phase 2 (data-eng, full incl. devDeps) | Dependency risk audit |
+| `/codeql` | - | - | Phase 5.5 (reviewer) | Interprocedural data flow scan |
+| `/second-opinion` | - | - | Phase 5.5 (reviewer) | External LLM cross-check on CRITICALs |
+
+See [Trail of Bits Integration Guide](../../docs/TRAIL-OF-BITS.md) for setup and configuration.
+
 ## Pipeline Metrics
 
 After each pipeline run, metrics are automatically tracked. The PM fills this in during consolidation (Phase 3). Over time this provides insight into:
 - Which agents add the most unique value
 - How the deduplication ratio develops
 - Which project types generate more/fewer findings
+- Tier effectiveness (light vs standard vs deep)
 
 View metrics via: `./scripts/learnings-query.sh --stats`
 
@@ -138,4 +219,4 @@ After Phase 6 (LEARN) you can optionally run a consolidation:
 ./scripts/learnings-consolidate.sh
 ```
 
-This finds duplicates, marks outdated learnings, and reports top patterns per domain. Run this periodically or after intensive pipeline runs.
+This finds duplicates, marks outdated learnings, and reports top patterns per domain. Run this periodically or after intensive pipeline runs. In `--deep` tier this runs automatically.

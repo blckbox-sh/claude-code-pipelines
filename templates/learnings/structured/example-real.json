@@ -1,0 +1,62 @@
+[
+  {
+    "pattern": "IDOR on mutation routes is the #1 recurring security finding - findById() without tenant scope is the root cause",
+    "context": "Multi-tenant SaaS application with service layer pattern. GET routes typically include tenant ID in where clause, but PATCH/DELETE/send routes often use findById() without tenant scope, allowing cross-tenant data access.",
+    "outcome": "Identified 7 mutation routes across 3 modules missing tenant scope. Added mandatory tenantId parameter to all mutation service methods. No data breach occurred because the issue was caught in pipeline review before production deployment.",
+    "confidence": 0.9,
+    "tags": ["security", "architecture", "data"],
+    "source": "senior-security-auditor",
+    "project": "saas-platform",
+    "uses": 5,
+    "lastUsed": "2026-03-01",
+    "deprecated": false
+  },
+  {
+    "pattern": "Cluster-based deduplication reduces PM consolidation time by 40% - group findings by file/component, not by agent",
+    "context": "PM consolidation phase with 140+ raw items from 8 parallel agents. Multiple agents report the same issues from different perspectives (security sees auth gap, architect sees missing middleware, QA sees untested route).",
+    "outcome": "Grouping by component/file instead of by agent reduced 142 raw items to 54 unique items (62% deduplication). Sprint plan became clearer because each item had a single location with multiple agent perspectives consolidated.",
+    "confidence": 0.85,
+    "tags": ["pipeline", "execution"],
+    "source": "senior-project-manager",
+    "project": "saas-platform",
+    "uses": 8,
+    "lastUsed": "2026-03-10",
+    "deprecated": false
+  },
+  {
+    "pattern": "Date.setMonth() overflows silently - Jan 31 + 1 month = March 3, not Feb 28",
+    "context": "Subscription billing module calculating next billing date. Used new Date().setMonth(month + 1) which silently overflows when source date is 29th, 30th, or 31st and target month has fewer days.",
+    "outcome": "Replaced with a pure function that clamps to last day of target month. Added 20 edge case tests covering month-end boundaries, leap years, and December-to-January rollover. Prevented billing date drift for ~15% of customers.",
+    "confidence": 0.8,
+    "tags": ["data", "testing"],
+    "source": "senior-data-engineer",
+    "project": "saas-platform",
+    "uses": 2,
+    "lastUsed": "2026-02-20",
+    "deprecated": false
+  },
+  {
+    "pattern": "Executor checkpoint protocol catches problems 3x faster than end-of-run review",
+    "context": "Phase 5 execution with 15+ sprint items. Without checkpoints, the code reviewer receives a single large diff and must reconstruct what was done per item. With per-item checkpoints, each change is documented with its verification status.",
+    "outcome": "Code reviewer identified a regression in item 7 that would have been buried in the final diff. The checkpoint noted 'Surprises: 1' which flagged it for extra attention. Total review time decreased from 25 min to 15 min due to better context.",
+    "confidence": 0.7,
+    "tags": ["pipeline", "execution"],
+    "source": "senior-executor",
+    "project": "saas-platform",
+    "uses": 3,
+    "lastUsed": "2026-03-05",
+    "deprecated": false
+  },
+  {
+    "pattern": "Ring mode converges in 2 iterations 80% of the time - the third round is rarely needed",
+    "context": "Ring mode execution with max 3 iterations between executor and reviewer. Tracked convergence across 12 ring mode runs on feature builds and refactoring tasks.",
+    "outcome": "10 of 12 runs converged by round 2. The 2 runs needing round 3 both involved cross-cutting concerns (i18n + accessibility) where fixes in one area created new issues in another. Recommendation: for cross-cutting work, use Ralph mode instead of Ring.",
+    "confidence": 0.65,
+    "tags": ["pipeline", "execution"],
+    "source": "senior-code-reviewer",
+    "project": "saas-platform",
+    "uses": 4,
+    "lastUsed": "2026-03-08",
+    "deprecated": false
+  }
+]

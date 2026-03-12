@@ -21,6 +21,30 @@ Senior Code Reviewer                  Design Reviewer
 
 **Collaboration point**: Design pipeline output (tokens, specs, wireframes) can feed directly into the dev pipeline as input. Handoff happens via `docs/design-dev-handoff/`.
 
+## Pipeline Tiers
+
+Both pipelines support three tiers that control depth and tool availability:
+
+| Tier | Agents | External Tools | Time | Use Case |
+|------|--------|----------------|------|----------|
+| Light (`--light`) | 3 (dev) / CD+2+AD (design) | None | ~15 min | Daily quick checks |
+| Standard (default) | 8 (dev) / Selected (design) | insecure-defaults, semgrep, supply-chain, diff-review | ~45 min | Weekly runs |
+| Deep (`--deep`) | 8+ (dev) / All 11 (design) | All standard + codeql + second-opinion | ~90 min | Monthly audits |
+
+Agents automatically adjust their scan depth based on the active tier. See individual agent configurations for tier-specific behavior.
+
+## Execution Modes
+
+Three modes control how Phase 5 (Execution) and Phase 5.5 (Review) interact:
+
+| Mode | Flow | Max Iterations | Default In |
+|------|------|----------------|------------|
+| Linear | Executor -> Reviewer -> done | 1 | Light, Standard |
+| Ring (`--ring`) | Executor <-> Reviewer loop | 3 | Deep |
+| Ralph (`--ralph`) | Self-referential loop | 10 | Manual |
+
+See [Execution Modes](EXECUTION-MODES.md) for detailed documentation.
+
 ## Phase Structure
 
 ### Phase 1: Direction Setting
@@ -38,6 +62,8 @@ Multiple specialists analyze the codebase or design brief simultaneously. Each r
 
 **Shared Findings Protocol**: When a Phase 2 agent discovers something CRITICAL or HIGH severity, they immediately write it to `phase-2-shared-findings.md`. Other agents read this file before starting their analysis. This enables cross-pollination without sequential execution.
 
+**External Tools (Standard + Deep tiers)**: Some Phase 2 agents run external security tools and include their findings in dedicated report sections. The Security Auditor runs insecure-defaults and semgrep. The Data Engineer runs supply-chain-risk-auditor.
+
 **Output**: One report per specialist.
 
 ### Phase 3: Consolidation
@@ -46,7 +72,8 @@ The PM (or Art Director for design) reads ALL Phase 2 reports plus Phase 1 and:
 1. Deduplicates overlapping findings (common: 20-40% overlap)
 2. Resolves conflicts using the conflict resolution matrix
 3. Prioritizes into a sprint plan (typically 2 sprints: foundation then features)
-4. Records pipeline metrics (agent value, deduplication ratio)
+4. Consolidates SARIF/external tool findings from Phase 2 reports (standard + deep tiers)
+5. Records pipeline metrics (agent value, deduplication ratio, tier, execution mode)
 
 **Output**: A consolidated sprint plan with concrete, actionable items.
 
@@ -106,6 +133,9 @@ The Code Reviewer (or Design Reviewer) reviews all changes:
 - Code quality / design integrity
 - Test coverage / brand consistency
 - Security / accessibility
+- UI compliance against Web Interface Guidelines (for UI changes)
+
+**External Tools (Standard + Deep tiers)**: The Code Reviewer runs diff-review on executor changes. In deep tier, codeql and second-opinion are also available.
 
 **Verdict**: GO / CONDITIONAL GO / NO-GO.
 
@@ -150,6 +180,27 @@ Phase 1 Report
 - Phase 4: Reads Phase 1 + Phase 3 + Phase 3.5
 - Phase 5: Reads Phase 1 + Phase 3 + Phase 3.5 + Phase 4
 - Phase 5.5: Reads EVERYTHING
+
+## Trail of Bits Integration
+
+External security tools are integrated at specific phases and tiers:
+
+```
+Phase 2 (Analysis):
+  Security Auditor --> insecure-defaults (standard+deep)
+  Security Auditor --> semgrep (standard: important-only, deep: full)
+  Data Engineer -----> supply-chain-risk-auditor (standard: top-20, deep: full)
+
+Phase 3 (Consolidation):
+  PM --> Extracts and deduplicates SARIF/external findings from Phase 2 reports
+
+Phase 5.5 (Review):
+  Code Reviewer --> diff-review (standard+deep)
+  Code Reviewer --> codeql (deep only)
+  Code Reviewer --> second-opinion on CRITICALs (deep only)
+```
+
+See [Trail of Bits Integration](TRAIL-OF-BITS.md) for full documentation.
 
 ## Ring Mode Mechanics
 

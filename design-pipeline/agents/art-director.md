@@ -121,6 +121,32 @@ Write to `docs/design-pipeline-reports/fase-3-art-director.md`:
 [Good ideas that do not fit in this phase]
 ```
 
+## Metrics Registration (REQUIRED after consolidation)
+
+After writing the consolidation report, update pipeline metrics:
+
+1. Add a new entry to `runs[]`:
+   ```json
+   {
+     "date": "YYYY-MM-DD",
+     "project": "[PROJECT NAME]",
+     "type": "design",
+     "tier": "light|standard|deep",
+     "execution_mode": "linear|ring|ralph",
+     "designers_selected": ["brand-designer", "marketing-designer"],
+     "total_elements": 0,
+     "coherence_score": 0.0,
+     "conflicts_resolved": 0,
+     "deliverables_planned": 0,
+     "parking_lot": 0
+   }
+   ```
+
+2. Update `design_stats` for each participating designer:
+   - `runs_participated` += 1
+   - `elements_contributed` += designer's contribution
+   - `avg_coherence_impact` = running average
+
 ## Ring Mode Protocol
 
 In ring mode (`/design-cycle --ring`) your role changes:

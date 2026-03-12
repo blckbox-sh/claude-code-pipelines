@@ -2,90 +2,149 @@
 
 Run a complete design pipeline from brief to delivery.
 
-## What This Does
+## Pipeline Tiers
 
-This is the graphic design pipeline, the visual counterpart of `/full-cycle` for development. Orchestrated by 16 specialized agents across 8 phases.
+Three levels depending on goal and available time:
 
-### Phase 1: Creative Direction
-1. Interpret the design brief
-2. Determine creative direction and visual tone
-3. Select which design specialists are needed
-4. Write per-designer guidance
+| Tier | Flag | Goal | Designers | Time |
+|------|------|------|-----------|------|
+| Light | `--light` | Quick concept check | CD + 2 designers + AD + Executor + Reviewer | ~15 min |
+| Standard | (default) | Full design run | CD + selected designers + AD + PM + Executor + Reviewer | ~45 min |
+| Deep | `--deep` | Deep design audit | CD + all 11 designers + AD + PM + Executor + Reviewer | ~90 min |
 
-### Phase 2: Design Specialists (selective, parallel)
+### `/design-cycle --light` (Quick)
+
+Fast pipeline for concept validation or small adjustments.
+
+**Phase 1: Creative Director** (abbreviated)
+- Select maximum 2 designers (core specialists for the project type)
+- Short guidance, no extensive moodboard
+
+**Phase 2: Designers** (max 2, parallel)
+
+**Phase 3: Art Director** (compact)
+- Abbreviated consolidation report
+- Straight to deliverable specs
+
+**Phase 3.5: SKIP** - No cross-evaluation
+
+**USER APPROVAL**
+
+**Phase 4: SKIP** - No Production Manager
+
+**Phase 5: Design Executor**
+
+**Phase 5.5: Design Reviewer**
+
+**Phase 6: LEARN** (compact)
+
+---
+
+### `/design-cycle` (Standard, default)
+
+Full pipeline, selected designers.
+
+**Phase 1: Creative Director**
+- Full creative direction and visual tone
+- Select designers based on project type matrix
+
+**Phase 2: Design Specialists** (selective, parallel)
 The Creative Director determines which of the 11 specialists are called:
-- **Brand Designer** - Visual identity systems
-- **Marketing Designer** - Promotional materials
-- **UI/UX Designer** - Digital interfaces
-- **Web Designer** - Website design
-- **Motion Designer** - Animations and video
-- **Packaging Designer** - Physical packaging and merchandise
-- **Editorial Designer** - Publications and layout
-- **Environmental Designer** - Signage and spatial design
-- **Illustrator** - Original artwork
-- **Infographic Designer** - Data visualization
-- **DTP Specialist** - Print production
+- Brand Designer (visual identity)
+- Marketing Designer (promotional materials)
+- UI/UX Designer (digital interfaces)
+- Web Designer (website design)
+- Motion Designer (animations/video)
+- Packaging Designer (physical packaging/merchandise)
+- Editorial Designer (publications/layout)
+- Environmental Designer (signage/spatial)
+- Illustrator (original artwork)
+- Infographic Designer (data visualization)
+- DTP Specialist (print production)
 
-### Phase 3: Art Direction (consolidation)
+**Phase 3: Art Direction** (consolidation)
 1. Visual coherence check across all designs
 2. Resolve style conflicts
 3. Define design system
 4. Plan and prioritize deliverables
 
-### Phase 3.5: Plan Evaluation (cross-evaluation)
+**Phase 3.5: Plan Evaluation** (cross-evaluation)
 1. Creative Director evaluates the Art Director plan
 2. Tests against the creative vision from Phase 1
-3. Identifies gaps, deviations, and missing media
-4. Verdict: STRONG / ADJUST / REWRITE
-5. User receives plan + evaluation for approval
+3. Verdict: STRONG / ADJUST / REWRITE
 
-### USER APPROVAL GATE
-The pipeline pauses here. You review the design plan and evaluation, then approve or request changes.
+**USER APPROVAL**
 
-### Phase 4: Production Check
+**Phase 4: Production Check**
 1. Validate file specifications
 2. Print vs digital readiness
 3. Technical feasibility
-4. Vendor recommendations
 
-### Phase 5: Execution
+**Phase 5: Execution**
 1. Create concrete deliverables (specs, CSS, SVG, style guides)
 2. Verify against Art Director specs
-3. Respect production requirements
 
-### Phase 5.5: Design Review (quality gate)
+**Phase 5.5: Design Review** (quality gate)
 1. Review all deliverables against original brief
-2. Brand integrity check
-3. GO / CONDITIONAL GO / NO-GO verdict
+2. GO / CONDITIONAL GO / NO-GO verdict
 
-### Phase 6: Learn
-1. Each agent updates their learnings file
-2. New patterns are stored as structured JSON
-3. Existing learnings get confidence adjustments
-4. Shared learnings are updated
+**Phase 6: LEARN**
+- Full learning cycle with JSON updates
 
-## How to Use
+---
 
-Type: /design-cycle [project description]
+### `/design-cycle --deep` (Thorough)
 
-Examples:
-- /design-cycle Brand identity for new SaaS product
-- /design-cycle Website redesign for community platform
-- /design-cycle Social media campaign for product launch
-- /design-cycle Signage and wayfinding system for conference
-- /design-cycle Event program booklet design
+All 11 designers active, maximum depth.
 
-## Ring Mode (optional)
+**Phase 1: Creative Director**
+- Extended analysis + moodboard + references
 
-Use `--ring` for iterative design tasks:
+**Phase 2: Designers** (all 11, parallel)
 
-```
-/design-cycle --ring [project description]
-```
+**Phase 3: Art Director** (extended)
+- Full visual coherence audit
+- Cross-media consistency check
 
-### What Ring Mode Does
+**Phase 3.5: Plan Evaluation**
 
-Instead of the linear flow (Phase 2 -> 3 -> done), it starts a design iteration loop:
+**USER APPROVAL**
+
+**Phase 4: Production Check** (extended)
+- Per-deliverable technical specs
+- Vendor recommendations
+
+**Phase 5: Design Executor**
+
+**Phase 5.5: Design Reviewer**
+
+**Phase 6: LEARN**
+- Extended learnings consolidation
+- `./scripts/learnings-consolidate.sh` automatically runs
+
+**Ring mode default ON** (max 3 iterations)
+
+---
+
+## Execution Modes
+
+Three modes for Phase 5 + 5.5:
+
+| Mode | Flag | Use Case |
+|------|------|----------|
+| Linear | (default) | Standard sequential flow |
+| Ring | `--ring` | Designers <-> Art Director iteration loop (max 3) |
+| Ralph | `--ralph` | Self-referential loop until completion promise |
+
+Modes are combinable with tiers: `/design-cycle --light --ring` or `/design-cycle --deep --ralph`
+
+### Linear Mode (default)
+
+Standard flow: Phase 5 (Executor) -> Phase 5.5 (Reviewer) -> done.
+
+### Ring Mode (`--ring`)
+
+Iterative loop between Designers and Art Director:
 
 ```
 Designers (create) -> Art Director (review) -> [GOOD? -> proceed to Production]
@@ -98,10 +157,36 @@ Designers (create) -> Art Director (review) -> [GOOD? -> proceed to Production]
 - Each iteration refines the design based on concrete Art Director instructions
 - Iteration counter: `[RING 1/3]`, `[RING 2/3]`, `[RING 3/3]`
 
-### When to Use Ring Mode
+**When to use:**
 - New brand identity where visual direction is not yet established
 - Conceptual design where multiple iterations are expected
 - Cross-media campaigns where coherence across media is crucial
+
+### Ralph Mode (`--ralph`)
+
+Self-referential loop that keeps iterating until a completion promise is met. Replaces Phase 5 + 5.5 with a Ralph Loop.
+
+**When to use:**
+- Complex visual systems where scope becomes clear during execution
+- Design system builds with many interdependencies
+- Tasks where "keep refining until it is right" is the right approach
+
+**Rules:**
+- Max 10 iterations (configurable)
+- Completion promise must be measurable (all deliverables approved, coherence score >= 8/10, etc.)
+- If max iterations reached without completion: escalate to user with report
+
+---
+
+## How to Use
+
+Type: /design-cycle [project description]
+
+Examples:
+- /design-cycle Brand identity for new SaaS product
+- /design-cycle --light Logo feedback round
+- /design-cycle --deep Full brand identity for new venue
+- /design-cycle --ring Social media campaign for product launch
 
 ## Project Type Quick Select
 
@@ -140,7 +225,7 @@ After each design pipeline run, metrics are tracked. The Art Director fills this
 
 ## Learnings Consolidation
 
-After the LEARN phase you can optionally run a consolidation:
+After Phase 6 (LEARN) you can optionally run a consolidation:
 
 ```bash
 ./scripts/learnings-consolidate.sh

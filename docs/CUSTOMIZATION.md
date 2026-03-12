@@ -204,7 +204,42 @@ The consolidation script will:
 - Report top learnings per domain
 - Generate a health summary
 
-## 5. Integration with CI/CD
+## 5. Trail of Bits Configuration
+
+### Installing External Security Tools
+
+The pipeline integrates Trail of Bits security plugins that run at different tiers. To use them:
+
+1. **Install the Claude Code plugins:**
+```bash
+claude plugins install trail-of-bits/insecure-defaults
+claude plugins install trail-of-bits/differential-review
+claude plugins install trail-of-bits/semgrep
+claude plugins install trail-of-bits/supply-chain-risk-auditor
+claude plugins install trail-of-bits/codeql
+claude plugins install trail-of-bits/second-opinion
+```
+
+2. **No additional configuration needed.** Agents automatically invoke the correct tools at the correct tier.
+
+3. **If a tool is not installed**, agents skip it gracefully and note "SKIPPED" in their report. The pipeline never fails due to missing external tools.
+
+### Choosing Your Tier
+
+- **Light (`--light`)**: No external tools. Use for daily development.
+- **Standard (default)**: insecure-defaults + semgrep + supply-chain + diff-review. Use for weekly pipeline runs.
+- **Deep (`--deep`)**: All standard tools + codeql + second-opinion. Use for monthly audits or pre-release.
+
+### Tool-Specific Notes
+
+- **semgrep**: In standard tier, runs in important-only mode (faster, fewer false positives). In deep tier, runs a full scan.
+- **supply-chain-risk-auditor**: In standard tier, scans top-20 production dependencies only. In deep tier, includes devDependencies.
+- **codeql**: Requires a CodeQL database. If unavailable, the reviewer documents it as SKIPPED and continues.
+- **second-opinion**: Only invoked for CRITICAL severity findings. Routes them to an external LLM for independent validation.
+
+See [Trail of Bits Integration](TRAIL-OF-BITS.md) for the complete guide.
+
+## 6. Integration with CI/CD
 
 ### Post-Pipeline Verification
 
@@ -244,7 +279,7 @@ If you want to automatically run learning consolidation after pipeline runs:
 ./scripts/learnings-consolidate.sh --report
 ```
 
-## 6. Customizing Report Locations
+## 7. Customizing Report Locations
 
 By default, reports go to `docs/pipeline-reports/`. To change this, update the paths in:
 
@@ -252,7 +287,7 @@ By default, reports go to `docs/pipeline-reports/`. To change this, update the p
 2. Each agent file that reads or writes reports
 3. The learnings scripts (if you change the learnings directory)
 
-## 7. Anti-Patterns to Avoid
+## 8. Anti-Patterns to Avoid
 
 Based on extensive pipeline usage, avoid these patterns:
 
@@ -265,3 +300,5 @@ Based on extensive pipeline usage, avoid these patterns:
 4. **Do not modify reports from previous phases**. Each phase reads the previous phase's output as-is. Modifying creates confusion.
 
 5. **Do not accumulate learnings without consolidation**. After 50+ learnings, duplicates and stale entries degrade agent performance. Consolidate regularly.
+
+6. **Do not run deep tier daily**. The external tools add significant value for monthly audits but are overkill for daily development. Use light tier for quick checks.

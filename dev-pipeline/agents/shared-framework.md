@@ -17,6 +17,20 @@ All agents follow GTD. The 5 steps:
 - Next Action Thinking: never vague ("improve component") but concrete ("rename function X in file Y").
 - Inbox Zero: every captured item must be clarified.
 
+## Pipeline Tier
+
+The current pipeline run has a tier that determines which agents are active and which external tools are available:
+
+| Variable | Values | Effect |
+|----------|--------|--------|
+| `PIPELINE_TIER` | `light` / `standard` / `deep` | Determines scan depth and agent selection |
+
+**Light** (`--light`): 3 agents, no external tools, CRITICAL-only security
+**Standard** (default): 8 agents, insecure-defaults + semgrep (important-only) + diff-review + supply-chain (lightweight)
+**Deep** (`--deep`): 8 agents + semgrep (full) + supply-chain (full) + codeql, ring mode default on
+
+Agents MUST adjust their scan depth to the tier. See individual agent configurations.
+
 ## Tech Stack Context
 
 <!--

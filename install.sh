@@ -1,5 +1,5 @@
 #!/bin/bash
-# Claude Code Pipelines - Installer
+# Claude Code Pipelines - Installer v2.0.0
 # Installs pipeline agents, commands, and learnings structure into your project.
 #
 # Usage:
@@ -10,6 +10,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VERSION="2.0.0"
 
 # Colors
 RED='\033[0;31m'
@@ -23,7 +24,7 @@ NC='\033[0m'
 TARGET_DIR="$(pwd)"
 
 usage() {
-    echo "Claude Code Pipelines - Installer"
+    echo "Claude Code Pipelines v${VERSION} - Installer"
     echo ""
     echo "Usage: $0 [options]"
     echo ""
@@ -60,7 +61,7 @@ if [ "$INSTALL_DEV" = false ] && [ "$INSTALL_DESIGN" = false ]; then
     usage
 fi
 
-echo -e "${BLUE}=== Claude Code Pipelines Installer ===${NC}"
+echo -e "${BLUE}=== Claude Code Pipelines v${VERSION} Installer ===${NC}"
 echo -e "Source:  ${CYAN}$SCRIPT_DIR${NC}"
 echo -e "Target:  ${CYAN}$TARGET_DIR${NC}"
 echo ""
@@ -182,7 +183,7 @@ done
 
 # === Summary ===
 echo ""
-echo -e "${GREEN}=== Installation Complete ===${NC}"
+echo -e "${GREEN}=== Installation Complete (v${VERSION}) ===${NC}"
 echo ""
 echo -e "${BLUE}Next steps:${NC}"
 echo ""
@@ -194,16 +195,30 @@ if [ "$INSTALL_DEV" = true ]; then
     echo "  2. Run the dev pipeline:"
     echo "     /full-cycle [describe your task]"
     echo ""
+    echo "     Tiers:  /full-cycle --light    (daily, ~15 min)"
+    echo "             /full-cycle             (weekly, ~45 min)"
+    echo "             /full-cycle --deep      (monthly, ~90 min)"
+    echo ""
+    echo "     Modes:  /full-cycle --ring      (iterative Executor<->Reviewer)"
+    echo "             /full-cycle --ralph     (loop until completion promise)"
+    echo ""
 fi
 if [ "$INSTALL_DESIGN" = true ]; then
     echo "  3. Run the design pipeline:"
     echo "     /design-cycle [describe your project]"
     echo ""
+    echo "     Tiers:  /design-cycle --light   (quick, ~15 min)"
+    echo "             /design-cycle            (standard, ~45 min)"
+    echo "             /design-cycle --deep     (thorough, ~90 min)"
+    echo ""
 fi
-echo "  4. After pipeline runs, consolidate learnings:"
+echo "  4. (Optional) Install Trail of Bits security plugins:"
+echo "     See docs/TRAIL-OF-BITS.md for setup instructions"
+echo ""
+echo "  5. After pipeline runs, consolidate learnings:"
 echo "     ./scripts/learnings-consolidate.sh"
 echo ""
-echo "  5. Query learnings:"
+echo "  6. Query learnings:"
 echo "     ./scripts/learnings-query.sh --stats"
 echo ""
 echo -e "${YELLOW}Note: You need jq installed for the learnings scripts.${NC}"
