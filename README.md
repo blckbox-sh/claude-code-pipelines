@@ -26,45 +26,27 @@ See [CHANGELOG.md](CHANGELOG.md) for the full list of changes.
 
 ## Architecture
 
-```
-                          Dev Pipeline
-                          ============
+### Dev Pipeline
 
-Phase 1          Phase 2              Phase 3       Phase 3.5
-Architect -----> 8 Specialists -----> PM ---------> Architect
-(guidance)       (parallel analysis)  (consolidate)  (cross-eval)
+![Dev Pipeline Flow](docs/images/pipeline-flow.png)
 
-                                                         |
-                                                         v
-                                                    USER APPROVAL
-                                                         |
-                                                         v
+8 phases, 13 agents, with Trail of Bits security tools integrated at Phase 2 (analysis) and Phase 5.5 (review). A user approval gate sits between planning and execution.
 
-Phase 4          Phase 5              Phase 5.5     Phase 6
-DevOps --------> Executor ----------> Code Review -> LEARN
-(infra check)    (implementation)     (quality gate)  (capture)
-```
+### Design Pipeline
 
-**Design Pipeline** follows the same structure with different roles:
+The design pipeline follows the same phase structure with different roles:
 
-```
-                        Design Pipeline
-                        ===============
-
-Phase 1          Phase 2              Phase 3       Phase 3.5
-Creative Dir --> 11 Designers ------> Art Director -> Creative Dir
-(direction)      (selective, parallel) (consolidate)  (cross-eval)
-
-                                                         |
-                                                         v
-                                                    USER APPROVAL
-                                                         |
-                                                         v
-
-Phase 4          Phase 5              Phase 5.5     Phase 6
-Production Mgr > Executor ----------> Design Review -> LEARN
-(specs check)    (deliverables)       (quality gate)   (capture)
-```
+| Phase | Dev Pipeline | Design Pipeline |
+|-------|-------------|-----------------|
+| 1 | Architect | Creative Director |
+| 2 | 8 Specialists (parallel) | Up to 11 Designers (selective) |
+| 3 | PM Consolidation | Art Director Consolidation |
+| 3.5 | Architect Cross-Eval | Creative Director Cross-Eval |
+| - | User Approval | User Approval |
+| 4 | DevOps | Production Manager |
+| 5 | Executor | Design Executor |
+| 5.5 | Code Reviewer | Design Reviewer |
+| 6 | LEARN | LEARN |
 
 ## Quick Start
 
